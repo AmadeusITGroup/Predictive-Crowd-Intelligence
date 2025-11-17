@@ -1,0 +1,175 @@
+name: 🔒 Security Vulnerability
+description: Report a security vulnerability (please use responsible disclosure)
+title: "[SECURITY] "
+labels: ["security", "urgent"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **IMPORTANT**: If you believe you have found a security vulnerability, please report it responsibly.
+        
+        For critical security issues, please email our security team directly instead of creating a public issue.
+        See our [Security Policy](SECURITY.md) for contact information and responsible disclosure process.
+
+  - type: checkboxes
+    id: disclosure
+    attributes:
+      label: 📋 Responsible Disclosure
+      options:
+        - label: This is NOT a critical security vulnerability that could be exploited immediately
+          required: true
+        - label: I have read the security policy and understand the responsible disclosure process
+          required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 🚨 Severity Level
+      description: How severe is this security issue?
+      options:
+        - Low - Minimal risk, limited impact
+        - Medium - Moderate risk, some user data at risk
+        - High - Significant risk, major functionality affected
+        - Critical - Severe risk, immediate action required
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 🔍 Vulnerability Description
+      description: Provide a clear description of the security vulnerability
+      placeholder: |
+        What is the vulnerability?
+        What could an attacker potentially do?
+        What data or functionality is at risk?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 🏷️ Vulnerability Category
+      description: What type of security issue is this?
+      options:
+        - Authentication/Authorization
+        - Input Validation/Injection
+        - Cross-Site Scripting (XSS)
+        - Cross-Site Request Forgery (CSRF)
+        - Information Disclosure
+        - Insecure Configuration
+        - Cryptographic Issues
+        - Dependency Vulnerability
+        - API Security
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 🔄 Steps to Reproduce
+      description: Provide steps to reproduce the vulnerability (be careful not to include actual exploits)
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+        
+        Note: Please avoid including actual exploit code
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: 💥 Potential Impact
+      description: What could happen if this vulnerability is exploited?
+      placeholder: |
+        Potential consequences:
+        - Data that could be accessed: ...
+        - Systems that could be compromised: ...
+        - Users that could be affected: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 🌐 Affected Environment
+      description: In which environment(s) does this vulnerability exist?
+      value: |
+        - Component: [Backend/Frontend/API/Database/etc.]
+        - Version: [e.g., 1.0.0]
+        - Environment: [Development/Staging/Production/All]
+        - Platform: [Web/Mobile/API/etc.]
+    validations:
+      required: true
+
+  - type: textarea
+    id: mitigation
+    attributes:
+      label: 🛡️ Suggested Mitigation
+      description: Do you have suggestions for how to fix this vulnerability?
+      placeholder: |
+        Potential fixes:
+        - ...
+        - ...
+        
+        Temporary workarounds:
+        - ...
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 📚 References
+      description: Any relevant security advisories, CVEs, or documentation
+      placeholder: |
+        - CVE: ...
+        - Security advisories: ...
+        - Documentation: ...
+
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: ✅ Testing
+      options:
+        - label: I have verified this vulnerability exists
+        - label: I have tested this in a safe, controlled environment
+        - label: I have not attempted to access production data
+        - label: I have not shared this vulnerability information with others
+
+  - type: textarea
+    id: timeline
+    attributes:
+      label: ⏰ Disclosure Timeline
+      description: What is your expected timeline for public disclosure?
+      placeholder: |
+        I plan to publicly disclose this after:
+        - [ ] 90 days from report
+        - [ ] After fix is deployed
+        - [ ] After coordinated disclosure
+        - [ ] Other: ...
+
+  - type: textarea
+    id: contact
+    attributes:
+      label: 📧 Contact Information
+      description: How can we reach you for follow-up? (optional but recommended)
+      placeholder: |
+        - Email: ...
+        - Security researcher profile: ...
+        - Organization: ...
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: ✅ Final Checklist
+      options:
+        - label: I have followed responsible disclosure practices
+          required: true
+        - label: I have not publicly disclosed this vulnerability elsewhere
+          required: true
+        - label: I understand this report may be kept confidential during investigation
+          required: true

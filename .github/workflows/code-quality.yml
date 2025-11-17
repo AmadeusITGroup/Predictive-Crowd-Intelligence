@@ -1,0 +1,228 @@
+name: Code Quality Checks
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  python-quality:
+    name: Python Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.13
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-quality-${{ hashFiles('backend/requirements.txt') }}
+
+    - name: Install quality tools
+      run: |
+        pip install --upgrade pip
+        pip install black isort flake8 mypy bandit safety autoflake
+        cd backend && pip install -r requirements.txt
+
+    - name: Auto-format code with Black
+      run: |
+        cd backend
+        black --line-length 88 app/ tests/
+
+    - name: Sort imports with isort
+      run: |
+        cd backend
+        isort app/ tests/
+
+    - name: Remove unused imports with autoflake
+      run: |
+        cd backend
+        autoflake --remove-all-unused-imports --recursive --in-place app/ tests/
+
+    - name: Lint with flake8
+      run: |
+        cd backend
+        flake8 app/ tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 app/ tests/ --count --exit-zero --max-complexity=10 --max-line-length=88 --statistics
+
+    - name: Type checking with mypy
+      run: |
+        cd backend
+        mypy app/ --ignore-missing-imports --no-strict-optional
+
+    - name: Security analysis with bandit
+      run: |
+        cd backend
+        bandit -r app/ -f json -o bandit-security-report.json
+        bandit -r app/ -f txt
+
+    - name: Check for security vulnerabilities in dependencies
+      run: |
+        cd backend
+        safety check --json --output safety-report.json || true
+        safety check
+
+    - name: Upload security reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: security-reports
+        path: |
+          backend/bandit-security-report.json
+          backend/safety-report.json
+
+  javascript-quality:
+    name: JavaScript/TypeScript Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.x
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install dependencies
+      run: |
+        cd frontend
+        npm ci
+
+    - name: ESLint check
+      run: |
+        cd frontend
+        npm run lint
+
+    - name: Prettier formatting check
+      run: |
+        cd frontend
+        npm run format:check
+
+    - name: TypeScript type checking
+      run: |
+        cd frontend
+        npm run type-check
+
+    - name: Audit npm packages for vulnerabilities
+      run: |
+        cd frontend
+        npm audit --audit-level moderate
+
+    - name: Check for outdated packages
+      run: |
+        cd frontend
+        npm outdated || true
+
+  documentation-quality:
+    name: Documentation Quality
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check markdown files
+      uses: nosborn/github-action-markdown-cli@v3.3.0
+      with:
+        files: '.'
+        config_file: '.markdownlint.json'
+        ignore_files: 'node_modules/'
+
+    - name: Spell check documentation
+      uses: rojopolis/spellcheck-github-actions@0.33.1
+      with:
+        source_files: '**/*.md'
+        task_name: Markdown
+
+    - name: Check links in documentation
+      uses: lycheeverse/lychee-action@v1.8.0
+      with:
+        args: --verbose --no-progress '**/*.md' '**/*.html'
+        fail: false
+
+  license-compliance:
+    name: License Compliance
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check Python package licenses
+      run: |
+        pip install pip-licenses
+        cd backend
+        pip install -r requirements.txt
+        pip-licenses --format=json --output-file=python-licenses.json
+        pip-licenses --format=table
+
+    - name: Setup Node.js for license check
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.x
+
+    - name: Check npm package licenses
+      run: |
+        cd frontend
+        npm ci
+        npx license-checker --json --out npm-licenses.json
+        npx license-checker --summary
+
+    - name: Upload license reports
+      uses: actions/upload-artifact@v3
+      with:
+        name: license-reports
+        path: |
+          backend/python-licenses.json
+          frontend/npm-licenses.json
+
+  performance-analysis:
+    name: Performance Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Python for backend analysis
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.13
+
+    - name: Install backend dependencies
+      run: |
+        cd backend
+        pip install -r requirements.txt
+        pip install py-spy memory-profiler
+
+    - name: Analyze code complexity
+      run: |
+        pip install radon
+        cd backend
+        radon cc app/ -a -nc
+        radon mi app/ -nc
+
+    - name: Setup Node.js for frontend analysis
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.x
+
+    - name: Analyze frontend bundle size
+      run: |
+        cd frontend
+        npm ci
+        npm run build
+        npx webpack-bundle-analyzer build/static/js/*.js --report --mode static --report bundle-analysis.html
+
+    - name: Upload performance reports
+      uses: actions/upload-artifact@v3
+      with:
+        name: performance-reports
+        path: |
+          frontend/bundle-analysis.html

@@ -1,0 +1,388 @@
+name: Module Usage Tracking
+
+# Disabled for personal repository - can be re-enabled when needed
+on:
+  workflow_dispatch:
+    inputs:
+      enable:
+        description: 'Enable usage tracking'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+jobs:
+  track-usage:
+    name: Track Module Usage
+    runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.enable == 'true' }}
+    permissions:
+      contents: read
+      issues: write
+      
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.13'
+
+    - name: Install dependencies
+      run: |
+        pip install requests python-dateutil
+
+    - name: Search for repository usage on GitHub
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        python -c "
+        import requests
+        import json
+        import os
+        from datetime import datetime
+        
+        # Repository information
+        repo_name = '${{ github.repository }}'
+        repo_owner = '${{ github.repository_owner }}'
+        
+        # Search queries to find usage of this module
+        search_queries = [
+            f'\"crowd-intelligence-platform\"',
+            f'\"predictive-crowd-intelligence\"',
+            f'\"${{ github.repository }}\"',
+            f'\"from crowd_intelligence\"',
+            f'\"import crowd_intelligence\"',
+            f'\"requirements.txt crowd-intelligence\"',
+            f'\"package.json crowd-intelligence\"',
+            f'\"docker pull.*crowd-intelligence\"',
+            f'\"git clone.*{repo_name}\"'
+        ]
+        
+        headers = {
+            'Authorization': f'token {os.environ[\"GITHUB_TOKEN\"]}',
+            'Accept': 'application/vnd.github.v3+json'
+        }
+        
+        usage_results = {
+            'timestamp': datetime.now().isoformat(),
+            'repository': repo_name,
+            'usage_found': [],
+            'total_repositories': 0,
+            'total_code_matches': 0
+        }
+        
+        for query in search_queries:
+            try:
+                # Search in code
+                code_url = f'https://api.github.com/search/code?q={query}'
+                code_response = requests.get(code_url, headers=headers)
+                
+                if code_response.status_code == 200:
+                    code_data = code_response.json()
+                    usage_results['total_code_matches'] += code_data.get('total_count', 0)
+                    
+                    for item in code_data.get('items', [])[:10]:  # Limit to top 10 results
+                        repo_info = {
+                            'repository': item['repository']['full_name'],
+                            'file': item['path'],
+                            'url': item['html_url'],
+                            'query_match': query,
+                            'type': 'code'
+                        }
+                        if repo_info not in usage_results['usage_found']:
+                            usage_results['usage_found'].append(repo_info)
+                
+                # Search in repositories
+                repo_url = f'https://api.github.com/search/repositories?q={query}'
+                repo_response = requests.get(repo_url, headers=headers)
+                
+                if repo_response.status_code == 200:
+                    repo_data = repo_response.json()
+                    usage_results['total_repositories'] += repo_data.get('total_count', 0)
+                    
+                    for item in repo_data.get('items', [])[:5]:  # Limit to top 5 results
+                        repo_info = {
+                            'repository': item['full_name'],
+                            'description': item.get('description', ''),
+                            'url': item['html_url'],
+                            'stars': item['stargazers_count'],
+                            'forks': item['forks_count'],
+                            'type': 'repository'
+                        }
+                        if repo_info not in usage_results['usage_found']:
+                            usage_results['usage_found'].append(repo_info)
+                            
+            except Exception as e:
+                print(f'Error searching for {query}: {e}')
+                continue
+        
+        # Save results
+        with open('usage_tracking_results.json', 'w') as f:
+            json.dump(usage_results, f, indent=2)
+        
+        print(f'Found {len(usage_results[\"usage_found\"])} usage instances')
+        print(f'Total code matches: {usage_results[\"total_code_matches\"]}')
+        print(f'Total repository matches: {usage_results[\"total_repositories\"]}')
+        "
+
+    - name: Generate usage report
+      run: |
+        python -c "
+        import json
+        import os
+        from datetime import datetime
+        
+        # Load results
+        with open('usage_tracking_results.json', 'r') as f:
+            results = json.load(f)
+        
+        # Generate markdown report
+        report = f'''# 📊 Module Usage Tracking Report
+        
+        **Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
+        **Repository:** {results['repository']}
+        
+        ## 📈 Summary
+        - **Total Usage Instances Found:** {len(results['usage_found'])}
+        - **Code Matches:** {results['total_code_matches']}
+        - **Repository Matches:** {results['total_repositories']}
+        
+        ## 🔍 Detailed Usage
+        '''
+        
+        if results['usage_found']:
+            for usage in results['usage_found']:
+                if usage['type'] == 'code':
+                    report += f'''
+        ### 📄 Code Usage: {usage['repository']}
+        - **File:** `{usage['file']}`
+        - **Match:** {usage['query_match']}
+        - **URL:** [View Code]({usage['url']})
+        '''
+                elif usage['type'] == 'repository':
+                    report += f'''
+        ### 📦 Repository: {usage['repository']}
+        - **Description:** {usage.get('description', 'No description')}
+        - **Stars:** ⭐ {usage['stars']} | **Forks:** 🍴 {usage['forks']}
+        - **URL:** [View Repository]({usage['url']})
+        '''
+        else:
+            report += '''
+        No usage instances found in public repositories.
+        '''
+        
+        report += f'''
+        
+        ## 📋 Search Methodology
+        This report searches GitHub for:
+        - Direct repository references
+        - Import statements in Python code
+        - Package references in requirements.txt
+        - Docker image usage
+        - Git clone commands
+        
+        **Note:** This only tracks public repositories. Private usage may exist but is not visible.
+        
+        ---
+        *Last updated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}*
+        '''
+        
+        with open('usage_report.md', 'w') as f:
+            f.write(report)
+        
+        print('Usage report generated')
+        "
+
+    - name: Update tracking issue
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          
+          // Read the generated report
+          const report = fs.readFileSync('usage_report.md', 'utf8');
+          const results = JSON.parse(fs.readFileSync('usage_tracking_results.json', 'utf8'));
+          
+          // Search for existing tracking issue
+          const issues = await github.rest.issues.listForRepo({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            labels: 'usage-tracking',
+            state: 'open'
+          });
+          
+          const title = '📊 Module Usage Tracking';
+          const body = report + `\n\n<!-- Usage tracking data: ${JSON.stringify(results, null, 2)} -->`;
+          
+          if (issues.data.length > 0) {
+            // Update existing issue
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issues.data[0].number,
+              title: title,
+              body: body
+            });
+            
+            console.log(`Updated issue #${issues.data[0].number}`);
+          } else {
+            // Create new issue
+            const newIssue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: ['usage-tracking', 'metrics', 'analytics']
+            });
+            
+            console.log(`Created new issue #${newIssue.data.number}`);
+          }
+
+    - name: Upload usage tracking artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: usage-tracking-report
+        path: |
+          usage_tracking_results.json
+          usage_report.md
+
+    - name: Create dependency graph
+      run: |
+        python -c "
+        import json
+        import requests
+        import os
+        
+        # Get repository dependencies using GitHub's dependency graph API
+        headers = {
+            'Authorization': f'token {os.environ[\"GITHUB_TOKEN\"]}',
+            'Accept': 'application/vnd.github.v3+json'
+        }
+        
+        # Get repository manifests
+        url = f'https://api.github.com/repos/${{ github.repository }}/dependency-graph/sbom'
+        response = requests.get(url, headers=headers)
+        
+        if response.status_code == 200:
+            sbom_data = response.json()
+            
+            with open('dependency_graph.json', 'w') as f:
+                json.dump(sbom_data, f, indent=2)
+            
+            print('Dependency graph created')
+        else:
+            print(f'Could not fetch dependency graph: {response.status_code}')
+        "
+
+    - name: Track repository metrics
+      run: |
+        python -c "
+        import requests
+        import json
+        import os
+        from datetime import datetime
+        
+        headers = {
+            'Authorization': f'token {os.environ[\"GITHUB_TOKEN\"]}',
+            'Accept': 'application/vnd.github.v3+json'
+        }
+        
+        # Get repository statistics
+        repo_url = f'https://api.github.com/repos/${{ github.repository }}'
+        response = requests.get(repo_url, headers=headers)
+        
+        if response.status_code == 200:
+            repo_data = response.json()
+            
+            metrics = {
+                'timestamp': datetime.now().isoformat(),
+                'stars': repo_data['stargazers_count'],
+                'forks': repo_data['forks_count'],
+                'watchers': repo_data['subscribers_count'],
+                'open_issues': repo_data['open_issues_count'],
+                'size': repo_data['size'],
+                'default_branch': repo_data['default_branch'],
+                'language': repo_data['language'],
+                'topics': repo_data.get('topics', [])
+            }
+            
+            # Get traffic data (requires push access)
+            try:
+                traffic_url = f'https://api.github.com/repos/${{ github.repository }}/traffic/views'
+                traffic_response = requests.get(traffic_url, headers=headers)
+                if traffic_response.status_code == 200:
+                    traffic_data = traffic_response.json()
+                    metrics['views'] = traffic_data.get('count', 0)
+                    metrics['unique_visitors'] = traffic_data.get('uniques', 0)
+            except:
+                pass
+            
+            with open('repository_metrics.json', 'w') as f:
+                json.dump(metrics, f, indent=2)
+            
+            print(f'Repository metrics: {metrics}')
+        "
+
+  generate-usage-badge:
+    name: Generate Usage Badge
+    runs-on: ubuntu-latest
+    needs: track-usage
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Download tracking results
+      uses: actions/download-artifact@v3
+      with:
+        name: usage-tracking-report
+    
+    - name: Generate usage badge
+      run: |
+        python -c "
+        import json
+        import urllib.parse
+        
+        # Load usage results
+        with open('usage_tracking_results.json', 'r') as f:
+            results = json.load(f)
+        
+        usage_count = len(results['usage_found'])
+        
+        # Generate shields.io badge URL
+        if usage_count == 0:
+            color = 'red'
+            message = 'no usage found'
+        elif usage_count < 5:
+            color = 'yellow'
+            message = f'{usage_count} repositories'
+        elif usage_count < 20:
+            color = 'orange'  
+            message = f'{usage_count} repositories'
+        else:
+            color = 'green'
+            message = f'{usage_count}+ repositories'
+        
+        badge_url = f'https://img.shields.io/badge/Used%20by-{urllib.parse.quote(message)}-{color}'
+        
+        print(f'Usage badge URL: {badge_url}')
+        
+        # Save badge info
+        badge_info = {
+            'usage_count': usage_count,
+            'badge_url': badge_url,
+            'message': message,
+            'color': color
+        }
+        
+        with open('usage_badge.json', 'w') as f:
+            json.dump(badge_info, f, indent=2)
+        "
+    
+    - name: Upload badge info
+      uses: actions/upload-artifact@v3
+      with:
+        name: usage-badge
+        path: usage_badge.json

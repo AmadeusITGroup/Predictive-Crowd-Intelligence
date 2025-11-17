@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overcrowding Prediction Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #1976d2;
+            color: white;
+            cursor: pointer;
+            border: none;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #1565c0;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #1976d2;
+            background-color: #e3f2fd;
+        }
+        .error {
+            border-left-color: #f44336;
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .prediction {
+            border-left-color: #4caf50;
+            background-color: #e8f5e8;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+        .crowd-level {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .crowd-high { background-color: #ffebee; color: #c62828; }
+        .crowd-medium { background-color: #fff3e0; color: #ef6c00; }
+        .crowd-low { background-color: #e8f5e8; color: #2e7d32; }
+        .factors {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .factor {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .alternatives {
+            margin-top: 20px;
+        }
+        .alt-date {
+            background: #f0f8f0;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Future Crowd Prediction Test</h1>
+        <p>Test the new future prediction API for crowd intelligence indicators</p>
+        
+        <form id="predictionForm">
+            <div class="form-group">
+                <label for="location">Location:</label>
+                <select id="location" required>
+                    <option value="">Select a location...</option>
+                    <option value="paris">Paris</option>
+                    <option value="tokyo">Tokyo</option>
+                    <option value="london">London</option>
+                    <option value="new york city">New York City</option>
+                    <option value="barcelona">Barcelona</option>
+                    <option value="rome">Rome</option>
+                    <option value="reykjavik">Reykjavik</option>
+                    <option value="hong kong">Hong Kong</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="predictionDate">Prediction Date (future dates only):</label>
+                <input type="date" id="predictionDate" min="" required>
+            </div>
+            
+            <button type="submit" id="submitBtn">🔮 Get Prediction</button>
+            <button type="button" id="currentBtn">📍 Get Current Data</button>
+        </form>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Set minimum date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('predictionDate').min = tomorrow.toISOString().split('T')[0];
+        
+        // Set default date to one week from now
+        const nextWeek = new Date();
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        document.getElementById('predictionDate').value = nextWeek.toISOString().split('T')[0];
+
+        const API_BASE = 'http://localhost:8000';
+        
+        async function getPrediction(location, date) {
+            const response = await fetch(`${API_BASE}/v1/indicators/predict/${encodeURIComponent(location)}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    prediction_date: date,
+                    travel_stage: 'pre_travel',
+                    include_events: true,
+                    include_weather: true,
+                    include_seasonality: true
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            return response.json();
+        }
+        
+        async function getCurrentData(location) {
+            const response = await fetch(`${API_BASE}/v1/indicators/${encodeURIComponent(location)}`);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            return response.json();
+        }
+        
+        function displayResult(data, isPrediction = true) {
+            const resultDiv = document.getElementById('result');
+            
+            if (isPrediction) {
+                resultDiv.innerHTML = `
+                    <div class="result prediction">
+                        <h3>🔮 Future Prediction Results</h3>
+                        <h4>${data.location_name}</h4>
+                        <p><strong>Date:</strong> ${new Date(data.prediction_date).toLocaleDateString()}</p>
+                        
+                        <div class="crowd-level crowd-${data.predicted_crowd_level}">
+                            ${data.predicted_crowd_level.toUpperCase()} CROWD PREDICTED
+                        </div>
+                        
+                        <p><strong>Confidence:</strong> ${Math.round(data.confidence * 100)}%</p>
+                        
+                        ${data.factors ? `
+                            <h4>🎯 Influencing Factors:</h4>
+                            <div class="factors">
+                                ${Object.entries(data.factors).map(([factor, value]) => `
+                                    <div class="factor">
+                                        <strong>${factor.replace('_', ' ').toUpperCase()}</strong><br>
+                                        ${typeof value === 'number' ? (value * 100).toFixed(0) + '%' : value}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        
+                        ${data.recommendations ? `
+                            <h4>💡 Recommendations:</h4>
+                            <ul>
+                                ${data.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                        
+                        ${data.alternative_dates && data.alternative_dates.length > 0 ? `
+                            <div class="alternatives">
+                                <h4>📅 Better Alternative Dates:</h4>
+                                ${data.alternative_dates.slice(0, 3).map(alt => `
+                                    <div class="alt-date">
+                                        <strong>${new Date(alt.date).toLocaleDateString()}</strong> - 
+                                        ${alt.predicted_crowd_level} crowd<br>
+                                        <small>${alt.reason}</small>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="result">
+                        <h3>📍 Current Data</h3>
+                        <h4>${data.location_name}</h4>
+                        
+                        <div class="crowd-level crowd-${data.overcrowding_level || data.crowd_level}">
+                            ${(data.overcrowding_level || data.crowd_level).toUpperCase()} CROWD
+                        </div>
+                        
+                        <p><strong>Confidence:</strong> ${Math.round((data.confidence_score || data.confidence || 0.7) * 100)}%</p>
+                        <p><strong>Last Updated:</strong> ${new Date(data.last_updated).toLocaleString()}</p>
+                        
+                        ${data.recommendations ? `
+                            <h4>💡 Recommendations:</h4>
+                            <ul>
+                                ${data.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        }
+        
+        function displayError(error) {
+            document.getElementById('result').innerHTML = `
+                <div class="result error">
+                    <h3>❌ Error</h3>
+                    <p>${error.message}</p>
+                </div>
+            `;
+        }
+        
+        function displayLoading() {
+            document.getElementById('result').innerHTML = `
+                <div class="result loading">
+                    <h3>⏳ Loading...</h3>
+                    <p>Fetching prediction data...</p>
+                </div>
+            `;
+        }
+        
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const location = document.getElementById('location').value;
+            const date = document.getElementById('predictionDate').value;
+            
+            if (!location || !date) {
+                displayError(new Error('Please select both location and date'));
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            displayLoading();
+            
+            try {
+                const data = await getPrediction(location, date);
+                displayResult(data, true);
+            } catch (error) {
+                displayError(error);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+        
+        document.getElementById('currentBtn').addEventListener('click', async () => {
+            const location = document.getElementById('location').value;
+            
+            if (!location) {
+                displayError(new Error('Please select a location'));
+                return;
+            }
+            
+            const currentBtn = document.getElementById('currentBtn');
+            currentBtn.disabled = true;
+            displayLoading();
+            
+            try {
+                const data = await getCurrentData(location);
+                displayResult(data, false);
+            } catch (error) {
+                displayError(error);
+            } finally {
+                currentBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
