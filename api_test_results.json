@@ -1,0 +1,1585 @@
+[
+  {
+    "description": "Root endpoint - API welcome message and basic information",
+    "request": {
+      "method": "GET",
+      "endpoint": "/",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "97",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "message": "Welcome to the Predictive Crowd Intelligence API",
+        "documentation": "/docs",
+        "version": "0.1.0"
+      }
+    }
+  },
+  {
+    "description": "API documentation endpoint - OpenAPI/Swagger documentation",
+    "request": {
+      "method": "GET",
+      "endpoint": "/docs",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "957",
+        "content-type": "text/html; charset=utf-8",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": "\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <link type=\"text/css\" rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css\">\n    <link rel=\"shortcut icon\" href=\"https://fastapi.tiangolo.com/img/favicon.png\">\n    <title>Predictive Crowd Intelligence API - Swagger UI</title>\n    </head>\n    <body>\n    <div id=\"swagger-ui\">\n    </div>\n    <script src=\"https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js\"></script>\n    <!-- `SwaggerUIBundle` is now available on the page -->\n    <script>\n    const ui = SwaggerUIBundle({\n        url: '/openapi.json',\n    \"dom_id\": \"#swagger-ui\",\n\"layout\": \"BaseLayout\",\n\"deepLinking\": true,\n\"showExtensions\": true,\n\"showCommonExtensions\": true,\noauth2RedirectUrl: window.location.origin + '/docs/oauth2-redirect',\n    presets: [\n        SwaggerUIBundle.presets.apis,\n        SwaggerUIBundle.SwaggerUIStandalonePreset\n        ],\n    })\n    </script>\n    </body>\n    </html>\n    "
+    }
+  },
+  {
+    "description": "Get current crowd intelligence indicator for Paris with all factors",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/indicators/paris",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1460",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "paris",
+        "location_name": "paris",
+        "latitude": 48.8588897,
+        "longitude": 2.320041,
+        "crowd_level": "high",
+        "last_updated": "2025-10-31T04:01:14.851191",
+        "confidence": 0.85,
+        "data_sources": [
+          "population_data",
+          "openstreetmap",
+          "weather",
+          "events",
+          "transit",
+          "mobile_congestion"
+        ],
+        "details": {
+          "population_density": "low",
+          "weather_condition": "clear",
+          "upcoming_events": 20,
+          "transit_alerts": 3,
+          "calculation_time_ms": 1621.908,
+          "data_source_status": {
+            "osm": "success",
+            "weather": "success",
+            "events": "success",
+            "transit": "success",
+            "mobile_congestion": "success"
+          }
+        },
+        "factors": null,
+        "recommendations": [
+          "Consider booking accommodations and attractions in advance.",
+          "Multiple events happening in the area; plan for larger crowds.",
+          "Check for transit alerts that may affect your travel plans.",
+          "Mobile data suggests approximately 1332 people in the area."
+        ],
+        "alternative_dates": [
+          {
+            "date": "2025-11-03",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-04",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-05",
+            "day_name": "Wednesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-10",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-11",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          }
+        ],
+        "travel_stage": "pre_travel",
+        "prediction_date": null,
+        "is_prediction": false
+      }
+    }
+  },
+  {
+    "description": "Get indicator for Tokyo with satellite computer vision analysis included",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/indicators/tokyo?include_satellite_cv=true",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1559",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "tokyo",
+        "location_name": "tokyo",
+        "latitude": 35.6768601,
+        "longitude": 139.7638947,
+        "crowd_level": "high",
+        "last_updated": "2025-10-31T04:01:16.838798",
+        "confidence": 0.85,
+        "data_sources": [
+          "population_data",
+          "openstreetmap",
+          "weather",
+          "events",
+          "transit",
+          "mobile_congestion"
+        ],
+        "details": {
+          "population_density": "low",
+          "weather_condition": "clear",
+          "upcoming_events": 20,
+          "transit_alerts": 1,
+          "calculation_time_ms": 1979.118,
+          "data_source_status": {
+            "osm": "success",
+            "weather": "success",
+            "events": "success",
+            "transit": "success",
+            "mobile_congestion": "success"
+          }
+        },
+        "factors": {
+          "cv_factor": 1.3,
+          "satellite_cv_analysis": {
+            "crowd_density": "high_density",
+            "confidence": 0.8524131329001668,
+            "data_sources": [
+              "google_earth_engine",
+              "nasa_earthdata"
+            ]
+          }
+        },
+        "recommendations": [
+          "Consider booking accommodations and attractions in advance.",
+          "Multiple events happening in the area; plan for larger crowds.",
+          "Check for transit alerts that may affect your travel plans."
+        ],
+        "alternative_dates": [
+          {
+            "date": "2025-11-03",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-04",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-05",
+            "day_name": "Wednesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-10",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-11",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          }
+        ],
+        "travel_stage": "pre_travel",
+        "prediction_date": null,
+        "is_prediction": false
+      }
+    }
+  },
+  {
+    "description": "Get London indicator with weather and events factors included",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/indicators/london?include_weather=true&include_events=true",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1402",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "london",
+        "location_name": "london",
+        "latitude": 51.4893335,
+        "longitude": -0.1440551,
+        "crowd_level": "high",
+        "last_updated": "2025-10-31T04:01:18.866084",
+        "confidence": 0.85,
+        "data_sources": [
+          "population_data",
+          "openstreetmap",
+          "weather",
+          "events",
+          "transit",
+          "mobile_congestion"
+        ],
+        "details": {
+          "population_density": "low",
+          "weather_condition": "clear",
+          "upcoming_events": 20,
+          "transit_alerts": 3,
+          "calculation_time_ms": 2021.172,
+          "data_source_status": {
+            "osm": "success",
+            "weather": "success",
+            "events": "success",
+            "transit": "success",
+            "mobile_congestion": "success"
+          }
+        },
+        "factors": null,
+        "recommendations": [
+          "Consider booking accommodations and attractions in advance.",
+          "Multiple events happening in the area; plan for larger crowds.",
+          "Check for transit alerts that may affect your travel plans."
+        ],
+        "alternative_dates": [
+          {
+            "date": "2025-11-03",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-04",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-05",
+            "day_name": "Wednesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-10",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-11",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          }
+        ],
+        "travel_stage": "pre_travel",
+        "prediction_date": null,
+        "is_prediction": false
+      }
+    }
+  },
+  {
+    "description": "Error case: Get indicator for invalid location (should return 404)",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/indicators/invalid_location_123",
+      "payload": null
+    },
+    "response": {
+      "status_code": 404,
+      "headers": {
+        "content-length": "74",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "detail": "Could not find coordinates for location: invalid_location_123"
+      }
+    }
+  },
+  {
+    "description": "Predict future overcrowding for Paris with all factors included",
+    "request": {
+      "method": "POST",
+      "endpoint": "/v1/indicators/predict/paris",
+      "payload": {
+        "prediction_date": "2025-11-30",
+        "travel_stage": "pre_travel",
+        "include_events": true,
+        "include_weather": true,
+        "include_seasonality": true
+      }
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1471",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "paris",
+        "location_name": "Future prediction for Paris",
+        "latitude": 48.8588897,
+        "longitude": 2.320041,
+        "prediction_date": "2025-11-30",
+        "predicted_crowd_level": "high",
+        "confidence": 0.7240376396740014,
+        "factors": {
+          "base_density": "medium",
+          "seasonal_factor": 1.1700000000000002,
+          "day_factor": 1.2,
+          "weather_factor": 0.853116111987112,
+          "event_factor": 1.0,
+          "cv_factor": 1.1,
+          "weather_conditions": "moderate",
+          "predicted_events": [],
+          "satellite_cv_analysis": {
+            "crowd_density": "medium_density",
+            "confidence": 0.7801254655800047,
+            "data_sources": [
+              "google_earth_engine",
+              "sentinel_hub",
+              "nasa_earthdata",
+              "planet_labs"
+            ]
+          }
+        },
+        "recommendations": [
+          "Consider visiting on a weekday for lower crowds",
+          "Book accommodations and attractions well in advance",
+          "Plan to arrive early in the morning or later in the evening",
+          "Look for alternative, less crowded destinations nearby"
+        ],
+        "alternative_dates": [
+          {
+            "date": "2025-11-17",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-18",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-19",
+            "day_name": "Wednesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-12-01",
+            "day_name": "Monday",
+            "crowd_score": 0.99,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-12-02",
+            "day_name": "Tuesday",
+            "crowd_score": 0.99,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          }
+        ],
+        "created_at": "2025-10-31T09:31:22.071965",
+        "travel_stage": "pre_travel"
+      }
+    }
+  },
+  {
+    "description": "Get future prediction for London using GET method with date parameter",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/indicators/london?prediction_date=2025-11-30",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1401",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "london",
+        "location_name": "london",
+        "latitude": 51.4893335,
+        "longitude": -0.1440551,
+        "crowd_level": "high",
+        "last_updated": "2025-10-31T04:01:22.997743",
+        "confidence": 0.85,
+        "data_sources": [
+          "population_data",
+          "openstreetmap",
+          "weather",
+          "events",
+          "transit",
+          "mobile_congestion"
+        ],
+        "details": {
+          "population_density": "low",
+          "weather_condition": "clear",
+          "upcoming_events": 20,
+          "transit_alerts": 3,
+          "calculation_time_ms": 919.154,
+          "data_source_status": {
+            "osm": "success",
+            "weather": "success",
+            "events": "success",
+            "transit": "success",
+            "mobile_congestion": "success"
+          }
+        },
+        "factors": null,
+        "recommendations": [
+          "Consider booking accommodations and attractions in advance.",
+          "Multiple events happening in the area; plan for larger crowds.",
+          "Check for transit alerts that may affect your travel plans."
+        ],
+        "alternative_dates": [
+          {
+            "date": "2025-11-03",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-04",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-05",
+            "day_name": "Wednesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-10",
+            "day_name": "Monday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          },
+          {
+            "date": "2025-11-11",
+            "day_name": "Tuesday",
+            "crowd_score": 0.81,
+            "crowd_level": "low",
+            "recommendation": "Better"
+          }
+        ],
+        "travel_stage": "pre_travel",
+        "prediction_date": null,
+        "is_prediction": false
+      }
+    }
+  },
+  {
+    "description": "Error case: Prediction with past date (should return 400)",
+    "request": {
+      "method": "POST",
+      "endpoint": "/v1/indicators/predict/london",
+      "payload": {
+        "prediction_date": "2025-10-01",
+        "travel_stage": "pre_travel"
+      }
+    },
+    "response": {
+      "status_code": 400,
+      "headers": {
+        "content-length": "50",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "detail": "Prediction date must be in the future"
+      }
+    }
+  },
+  {
+    "description": "Error case: Prediction with invalid travel stage (should return 422)",
+    "request": {
+      "method": "POST",
+      "endpoint": "/v1/indicators/predict/paris",
+      "payload": {
+        "prediction_date": "2025-11-30",
+        "travel_stage": "invalid_stage"
+      }
+    },
+    "response": {
+      "status_code": 422,
+      "headers": {
+        "content-length": "284",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "detail": [
+          {
+            "type": "enum",
+            "loc": [
+              "body",
+              "travel_stage"
+            ],
+            "msg": "Input should be 'pre_travel', 'in_travel' or 'post_travel'",
+            "input": "invalid_stage",
+            "ctx": {
+              "expected": "'pre_travel', 'in_travel' or 'post_travel'"
+            }
+          }
+        ],
+        "body": {
+          "prediction_date": "2025-11-30",
+          "travel_stage": "invalid_stage"
+        }
+      }
+    }
+  },
+  {
+    "description": "Get mobile network congestion data for Tokyo",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/api/mobile-congestion/tokyo",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1666",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "tokyo",
+        "timestamp": "2025-10-31T04:01:23.881764",
+        "mobile_congestion": {
+          "overall_congestion_level": "high",
+          "congestion_score": 0.869,
+          "active_connections": 2854,
+          "network_utilization": 78.3,
+          "peak_usage_times": [
+            {
+              "time": "08:00-10:00",
+              "description": "Morning commute peak"
+            },
+            {
+              "time": "12:00-14:00",
+              "description": "Lunch hour activity"
+            },
+            {
+              "time": "17:00-20:00",
+              "description": "Evening commute and leisure"
+            }
+          ]
+        },
+        "crowd_density_estimate": {
+          "crowd_level": "high",
+          "density_score": 0.9,
+          "estimated_people_count": 1000,
+          "confidence": 0.9,
+          "methodology": "mobile_network_analysis",
+          "factors": {
+            "network_utilization": "78.3%",
+            "congestion_pattern": "high",
+            "peak_alignment": "matches_tourist_patterns"
+          }
+        },
+        "cell_tower_analysis": [
+          {
+            "tower_id": "cell_tokyo_001",
+            "location": {
+              "lat": 35.6762,
+              "lon": 139.6503
+            },
+            "capacity": 1500,
+            "active_connections": 1066,
+            "utilization_percentage": 71.1,
+            "congestion_level": "moderate",
+            "signal_quality": 0.8406675067486007,
+            "data_throughput_mbps": 99.17572006189113,
+            "latency_ms": 14.58334076649821
+          },
+          {
+            "tower_id": "cell_tokyo_002",
+            "location": {
+              "lat": 35.6586,
+              "lon": 139.7454
+            },
+            "capacity": 1200,
+            "active_connections": 901,
+            "utilization_percentage": 75.1,
+            "congestion_level": "moderate",
+            "signal_quality": 0.9483234203292491,
+            "data_throughput_mbps": 100.15581144775342,
+            "latency_ms": 19.422833193287843
+          },
+          {
+            "tower_id": "cell_tokyo_003",
+            "location": {
+              "lat": 35.6895,
+              "lon": 139.6917
+            },
+            "capacity": 1000,
+            "active_connections": 887,
+            "utilization_percentage": 88.8,
+            "congestion_level": "high",
+            "signal_quality": 0.7113158579876283,
+            "data_throughput_mbps": 60.39204185482578,
+            "latency_ms": 22.640225595850886
+          }
+        ],
+        "data_quality": {
+          "towers_analyzed": 3,
+          "coverage_radius_km": 2.0,
+          "confidence_score": 0.9,
+          "data_freshness": "real-time_simulation"
+        }
+      }
+    }
+  },
+  {
+    "description": "Get mobile congestion for Paris with 5km radius and historical data",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/api/mobile-congestion/paris?radius_km=5.0&include_historical=true",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "3360",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "paris",
+        "timestamp": "2025-10-31T04:01:26.050568",
+        "mobile_congestion": {
+          "overall_congestion_level": "high",
+          "congestion_score": 0.881,
+          "active_connections": 2288,
+          "network_utilization": 77.1,
+          "peak_usage_times": [
+            {
+              "time": "08:00-10:00",
+              "description": "Morning commute peak"
+            },
+            {
+              "time": "12:00-14:00",
+              "description": "Lunch hour activity"
+            },
+            {
+              "time": "17:00-20:00",
+              "description": "Evening commute and leisure"
+            }
+          ]
+        },
+        "crowd_density_estimate": {
+          "crowd_level": "high",
+          "density_score": 0.9,
+          "estimated_people_count": 853,
+          "confidence": 0.9,
+          "methodology": "mobile_network_analysis",
+          "factors": {
+            "network_utilization": "77.1%",
+            "congestion_pattern": "high",
+            "peak_alignment": "matches_tourist_patterns"
+          }
+        },
+        "cell_tower_analysis": [
+          {
+            "tower_id": "cell_paris_001",
+            "location": {
+              "lat": 48.8566,
+              "lon": 2.3522
+            },
+            "capacity": 1000,
+            "active_connections": 652,
+            "utilization_percentage": 65.3,
+            "congestion_level": "moderate",
+            "signal_quality": 0.7191689903317364,
+            "data_throughput_mbps": 153.48498368173387,
+            "latency_ms": 41.35179670744498
+          },
+          {
+            "tower_id": "cell_paris_002",
+            "location": {
+              "lat": 48.8584,
+              "lon": 2.2945
+            },
+            "capacity": 800,
+            "active_connections": 712,
+            "utilization_percentage": 89.0,
+            "congestion_level": "high",
+            "signal_quality": 0.9172256997456637,
+            "data_throughput_mbps": 76.05463211076838,
+            "latency_ms": 17.812888384088826
+          },
+          {
+            "tower_id": "cell_paris_003",
+            "location": {
+              "lat": 48.8534,
+              "lon": 2.3488
+            },
+            "capacity": 1200,
+            "active_connections": 924,
+            "utilization_percentage": 77.1,
+            "congestion_level": "moderate",
+            "signal_quality": 0.9403954387596473,
+            "data_throughput_mbps": 187.55204248124085,
+            "latency_ms": 72.00712606990433
+          }
+        ],
+        "data_quality": {
+          "towers_analyzed": 3,
+          "coverage_radius_km": 5.0,
+          "confidence_score": 0.9,
+          "data_freshness": "real-time_simulation"
+        },
+        "historical_analysis": {
+          "location_id": "paris",
+          "analysis_period": "7 days",
+          "historical_patterns": [
+            {
+              "date": "2025-10-24",
+              "day_of_week": "Friday",
+              "peak_congestion_score": 0.886760673939414,
+              "average_utilization": 59.38735303947208,
+              "peak_hours": [
+                "08:00-10:00",
+                "17:00-19:00"
+              ],
+              "total_data_usage_gb": 426.87978673335454
+            },
+            {
+              "date": "2025-10-25",
+              "day_of_week": "Saturday",
+              "peak_congestion_score": 0.7074661878664248,
+              "average_utilization": 74.23128241335456,
+              "peak_hours": [
+                "11:00-15:00"
+              ],
+              "total_data_usage_gb": 239.28125033499575
+            },
+            {
+              "date": "2025-10-26",
+              "day_of_week": "Sunday",
+              "peak_congestion_score": 0.8566793794971892,
+              "average_utilization": 58.2367668425951,
+              "peak_hours": [
+                "11:00-15:00"
+              ],
+              "total_data_usage_gb": 419.61676315325525
+            },
+            {
+              "date": "2025-10-27",
+              "day_of_week": "Monday",
+              "peak_congestion_score": 0.8284319902496942,
+              "average_utilization": 42.70391783697796,
+              "peak_hours": [
+                "08:00-10:00",
+                "17:00-19:00"
+              ],
+              "total_data_usage_gb": 310.7087388625988
+            },
+            {
+              "date": "2025-10-28",
+              "day_of_week": "Tuesday",
+              "peak_congestion_score": 0.47292398320376783,
+              "average_utilization": 48.45057937973131,
+              "peak_hours": [
+                "08:00-10:00",
+                "17:00-19:00"
+              ],
+              "total_data_usage_gb": 429.70404901866607
+            },
+            {
+              "date": "2025-10-29",
+              "day_of_week": "Wednesday",
+              "peak_congestion_score": 0.7680989031822705,
+              "average_utilization": 76.01282862617896,
+              "peak_hours": [
+                "08:00-10:00",
+                "17:00-19:00"
+              ],
+              "total_data_usage_gb": 475.7307782561183
+            },
+            {
+              "date": "2025-10-30",
+              "day_of_week": "Thursday",
+              "peak_congestion_score": 0.7431094396460023,
+              "average_utilization": 71.97500491473998,
+              "peak_hours": [
+                "08:00-10:00",
+                "17:00-19:00"
+              ],
+              "total_data_usage_gb": 281.7386968260629
+            }
+          ],
+          "trends": {
+            "average_congestion": 0.752,
+            "peak_day": "2025-10-24",
+            "quietest_day": "2025-10-28",
+            "weekend_vs_weekday": "Higher weekend activity detected"
+          }
+        }
+      }
+    }
+  },
+  {
+    "description": "Get crowd density estimate from mobile data for London",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/api/mobile-congestion/london/crowd-estimate",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "499",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "london",
+        "timestamp": "2025-10-31T04:01:26.961149",
+        "crowd_estimate": {
+          "crowd_level": "high",
+          "density_score": 0.9,
+          "estimated_people_count": 1093,
+          "confidence": 0.9,
+          "methodology": "mobile_network_analysis",
+          "factors": {
+            "network_utilization": "90.1%",
+            "congestion_pattern": "high",
+            "peak_alignment": "matches_tourist_patterns"
+          }
+        },
+        "supporting_metrics": {
+          "congestion_level": null,
+          "network_utilization": 90.1,
+          "active_connections": 2513,
+          "data_confidence": 0.9
+        },
+        "methodology": "mobile_network_congestion_analysis"
+      }
+    }
+  },
+  {
+    "description": "Get historical mobile congestion patterns for Paris",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/api/mobile-congestion/paris/historical",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1680",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "paris",
+        "analysis_period": "7 days",
+        "historical_patterns": [
+          {
+            "date": "2025-10-24",
+            "day_of_week": "Friday",
+            "peak_congestion_score": 0.5759198344142397,
+            "average_utilization": 80.15086209932736,
+            "peak_hours": [
+              "08:00-10:00",
+              "17:00-19:00"
+            ],
+            "total_data_usage_gb": 160.4778964276012
+          },
+          {
+            "date": "2025-10-25",
+            "day_of_week": "Saturday",
+            "peak_congestion_score": 0.6640209913289231,
+            "average_utilization": 72.19593840330565,
+            "peak_hours": [
+              "11:00-15:00"
+            ],
+            "total_data_usage_gb": 346.72538628718587
+          },
+          {
+            "date": "2025-10-26",
+            "day_of_week": "Sunday",
+            "peak_congestion_score": 0.7566484628256256,
+            "average_utilization": 69.69484749041041,
+            "peak_hours": [
+              "11:00-15:00"
+            ],
+            "total_data_usage_gb": 143.1273605552344
+          },
+          {
+            "date": "2025-10-27",
+            "day_of_week": "Monday",
+            "peak_congestion_score": 0.5034144259103126,
+            "average_utilization": 74.43063038831113,
+            "peak_hours": [
+              "08:00-10:00",
+              "17:00-19:00"
+            ],
+            "total_data_usage_gb": 207.18682852193507
+          },
+          {
+            "date": "2025-10-28",
+            "day_of_week": "Tuesday",
+            "peak_congestion_score": 0.7530104173574947,
+            "average_utilization": 83.66803036866713,
+            "peak_hours": [
+              "08:00-10:00",
+              "17:00-19:00"
+            ],
+            "total_data_usage_gb": 102.41339925110431
+          },
+          {
+            "date": "2025-10-29",
+            "day_of_week": "Wednesday",
+            "peak_congestion_score": 0.6979165589090508,
+            "average_utilization": 58.91172707530774,
+            "peak_hours": [
+              "08:00-10:00",
+              "17:00-19:00"
+            ],
+            "total_data_usage_gb": 477.72337420976146
+          },
+          {
+            "date": "2025-10-30",
+            "day_of_week": "Thursday",
+            "peak_congestion_score": 0.6914164739371358,
+            "average_utilization": 58.95284797638135,
+            "peak_hours": [
+              "08:00-10:00",
+              "17:00-19:00"
+            ],
+            "total_data_usage_gb": 337.263233781204
+          }
+        ],
+        "trends": {
+          "average_congestion": 0.663,
+          "peak_day": "2025-10-26",
+          "quietest_day": "2025-10-27",
+          "weekend_vs_weekday": "Higher weekend activity detected"
+        }
+      }
+    }
+  },
+  {
+    "description": "Get cell tower coverage analysis for Paris coordinates",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/api/mobile-congestion/coverage/towers?lat=48.8566&lon=2.3522",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "490",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "center_point": {
+          "lat": 48.8566,
+          "lon": 2.3522
+        },
+        "search_radius_km": 5.0,
+        "towers_found": 4,
+        "cell_towers": [
+          {
+            "id": "cell_tower_001",
+            "lat": 48.8312,
+            "lon": 2.3054,
+            "capacity": 997
+          },
+          {
+            "id": "cell_tower_002",
+            "lat": 48.8667,
+            "lon": 2.3709,
+            "capacity": 1119
+          },
+          {
+            "id": "cell_tower_003",
+            "lat": 48.8776,
+            "lon": 2.3135,
+            "capacity": 532
+          },
+          {
+            "id": "cell_tower_004",
+            "lat": 48.8589,
+            "lon": 2.3479,
+            "capacity": 1145
+          }
+        ],
+        "coverage_analysis": {
+          "total_capacity": 3793,
+          "average_capacity": 948.25,
+          "coverage_density": 0.16,
+          "estimated_max_users": 3034.4
+        }
+      }
+    }
+  },
+  {
+    "description": "Get list of popular tourist destinations supported by the API",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/destinations/popular",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "1256",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": [
+        "Tokyo",
+        "Hong Kong",
+        "Singapore",
+        "Mumbai",
+        "Delhi",
+        "Bangkok",
+        "Seoul",
+        "Shanghai",
+        "Macau",
+        "Venice",
+        "Mecca",
+        "Times Square New York",
+        "Shibuya Tokyo",
+        "Central Hong Kong",
+        "Las Vegas Strip",
+        "Disney World Orlando",
+        "Piccadilly Circus London",
+        "Champs-Élysées Paris",
+        "Paris",
+        "London",
+        "New York City",
+        "Barcelona",
+        "Rome",
+        "Amsterdam",
+        "Berlin",
+        "Madrid",
+        "Milan",
+        "Prague",
+        "Vienna",
+        "Dublin",
+        "Istanbul",
+        "Moscow",
+        "Los Angeles",
+        "San Francisco",
+        "Sydney",
+        "Toronto",
+        "Vancouver",
+        "Dubai",
+        "Florence",
+        "Athens",
+        "Lisbon",
+        "Budapest",
+        "Warsaw",
+        "Copenhagen",
+        "Stockholm",
+        "Brussels",
+        "Munich",
+        "Kyoto",
+        "Osaka",
+        "Taipei",
+        "Kuala Lumpur",
+        "Miami",
+        "Cairo",
+        "Marrakech",
+        "Rio de Janeiro",
+        "Buenos Aires",
+        "Mexico City",
+        "Lima",
+        "Hanoi",
+        "Ho Chi Minh City",
+        "Jaipur",
+        "Agra",
+        "St Petersburg",
+        "Reykjavik",
+        "Bergen",
+        "Tromsø",
+        "Faroe Islands",
+        "Tallinn",
+        "Riga",
+        "Vilnius",
+        "Ljubljana",
+        "Bratislava",
+        "Salzburg",
+        "Innsbruck",
+        "Zurich",
+        "Geneva",
+        "Bern",
+        "Lucerne",
+        "Nice",
+        "Cannes",
+        "Bordeaux",
+        "Strasbourg",
+        "Bruges",
+        "Ghent",
+        "Porto",
+        "Coimbra",
+        "Aveiro",
+        "Santorini",
+        "Mykonos",
+        "Crete",
+        "Rhodes",
+        "Malta",
+        "Valletta",
+        "Gozo",
+        "Edinburgh",
+        "Stirling",
+        "Inverness",
+        "Bath",
+        "York",
+        "Canterbury",
+        "Galway",
+        "Cork",
+        "Killarney",
+        "Bergen Norway",
+        "Stavanger",
+        "Ålesund",
+        "Lofoten Islands",
+        "Queenstown",
+        "Rotorua",
+        "Christchurch",
+        "Hobart",
+        "Adelaide",
+        "Perth"
+      ]
+    }
+  },
+  {
+    "description": "Get travel booking pressure and insights for Paris",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/travel-booking/paris",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "2714",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "paris",
+        "location_name": "Paris",
+        "check_date": "2025-10-31",
+        "booking_metrics": [
+          {
+            "booking_type": "hotel",
+            "total_bookings": 5746,
+            "capacity_percentage": 68.60439180109944,
+            "availability_score": 0.3139560819890056,
+            "average_price_increase": 18.60439180109944,
+            "booking_trend": "stable",
+            "data_source": "Booking.com",
+            "last_updated": "2025-10-31T09:31:27.024375"
+          },
+          {
+            "booking_type": "flight",
+            "total_bookings": 9603,
+            "capacity_percentage": 58.582780636402845,
+            "availability_score": 0.4141721936359716,
+            "average_price_increase": 8.582780636402843,
+            "booking_trend": "stable",
+            "data_source": "Amadeus",
+            "last_updated": "2025-10-31T09:31:27.024414"
+          },
+          {
+            "booking_type": "train",
+            "total_bookings": 9391,
+            "capacity_percentage": 69.9620050824664,
+            "availability_score": 0.30037994917533595,
+            "average_price_increase": 19.962005082466405,
+            "booking_trend": "increasing",
+            "data_source": "Trainline",
+            "last_updated": "2025-10-31T09:31:27.024423"
+          },
+          {
+            "booking_type": "cab_rental",
+            "total_bookings": 2209,
+            "capacity_percentage": 83.76571467507283,
+            "availability_score": 0.16234285324927167,
+            "average_price_increase": 33.765714675072836,
+            "booking_trend": "increasing",
+            "data_source": "Uber",
+            "last_updated": "2025-10-31T09:31:27.024429"
+          },
+          {
+            "booking_type": "car_rental",
+            "total_bookings": 1654,
+            "capacity_percentage": 66.76036632060173,
+            "availability_score": 0.3323963367939826,
+            "average_price_increase": 16.76036632060174,
+            "booking_trend": "stable",
+            "data_source": "Hertz",
+            "last_updated": "2025-10-31T09:31:27.024436"
+          },
+          {
+            "booking_type": "attraction",
+            "total_bookings": 3226,
+            "capacity_percentage": 83.05050308029766,
+            "availability_score": 0.16949496919702345,
+            "average_price_increase": 33.05050308029765,
+            "booking_trend": "decreasing",
+            "data_source": "GetYourGuide",
+            "last_updated": "2025-10-31T09:31:27.024441"
+          },
+          {
+            "booking_type": "restaurant",
+            "total_bookings": 6147,
+            "capacity_percentage": 82.58423675627655,
+            "availability_score": 0.17415763243723448,
+            "average_price_increase": 32.58423675627655,
+            "booking_trend": "stable",
+            "data_source": "OpenTable",
+            "last_updated": "2025-10-31T09:31:27.024447"
+          }
+        ],
+        "overall_booking_pressure": 0.7100135023935132,
+        "crowd_level_indicator": "high",
+        "insights": [
+          "Overall booking pressure is at 71% across all travel services",
+          "High demand detected for: cab rental, attraction, restaurant",
+          "Significant price increases observed in: cab rental, attraction, restaurant",
+          "Rising booking trends in: train, cab rental"
+        ],
+        "recommendations": [
+          "Consider booking accommodations and transportation well in advance",
+          "Expect higher prices and limited availability across all services",
+          "Immediate booking recommended for: cab rental, attraction, restaurant",
+          "Consider visiting on weekdays for better availability",
+          "Check alternative dates within ±3 days for better options"
+        ],
+        "data_freshness": "2025-10-31T09:31:27.024474"
+      }
+    }
+  },
+  {
+    "description": "Get travel booking data for London with specific future date",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/travel-booking/london?check_date=2025-12-30",
+      "payload": null
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "content-length": "2802",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "location_id": "london",
+        "location_name": "London",
+        "check_date": "2025-12-30",
+        "booking_metrics": [
+          {
+            "booking_type": "hotel",
+            "total_bookings": 7792,
+            "capacity_percentage": 80.14951972412489,
+            "availability_score": 0.19850480275875115,
+            "average_price_increase": 30.149519724124886,
+            "booking_trend": "decreasing",
+            "data_source": "Booking.com",
+            "last_updated": "2025-10-31T09:31:27.035557"
+          },
+          {
+            "booking_type": "flight",
+            "total_bookings": 14790,
+            "capacity_percentage": 81.54671879221945,
+            "availability_score": 0.18453281207780547,
+            "average_price_increase": 31.54671879221945,
+            "booking_trend": "stable",
+            "data_source": "Amadeus",
+            "last_updated": "2025-10-31T09:31:27.035577"
+          },
+          {
+            "booking_type": "train",
+            "total_bookings": 8198,
+            "capacity_percentage": 77.24931370600737,
+            "availability_score": 0.22750686293992628,
+            "average_price_increase": 27.24931370600737,
+            "booking_trend": "decreasing",
+            "data_source": "Trainline",
+            "last_updated": "2025-10-31T09:31:27.035583"
+          },
+          {
+            "booking_type": "cab_rental",
+            "total_bookings": 3192,
+            "capacity_percentage": 95.0,
+            "availability_score": 0.050000000000000044,
+            "average_price_increase": 44.99999999999999,
+            "booking_trend": "increasing",
+            "data_source": "Uber",
+            "last_updated": "2025-10-31T09:31:27.035589"
+          },
+          {
+            "booking_type": "car_rental",
+            "total_bookings": 2173,
+            "capacity_percentage": 92.01467696778407,
+            "availability_score": 0.0798532303221593,
+            "average_price_increase": 42.01467696778407,
+            "booking_trend": "decreasing",
+            "data_source": "Hertz",
+            "last_updated": "2025-10-31T09:31:27.035596"
+          },
+          {
+            "booking_type": "attraction",
+            "total_bookings": 4039,
+            "capacity_percentage": 87.4666643247117,
+            "availability_score": 0.12533335675288304,
+            "average_price_increase": 37.466664324711694,
+            "booking_trend": "increasing",
+            "data_source": "GetYourGuide",
+            "last_updated": "2025-10-31T09:31:27.035702"
+          },
+          {
+            "booking_type": "restaurant",
+            "total_bookings": 4865,
+            "capacity_percentage": 95.0,
+            "availability_score": 0.050000000000000044,
+            "average_price_increase": 44.99999999999999,
+            "booking_trend": "stable",
+            "data_source": "OpenTable",
+            "last_updated": "2025-10-31T09:31:27.035717"
+          }
+        ],
+        "overall_booking_pressure": 0.8450558809086138,
+        "crowd_level_indicator": "high",
+        "insights": [
+          "Overall booking pressure is at 84% across all travel services",
+          "High demand detected for: hotel, flight, cab rental, car rental, attraction, restaurant",
+          "Significant price increases observed in: hotel, flight, train, cab rental, car rental, attraction, restaurant",
+          "Rising booking trends in: cab rental, attraction"
+        ],
+        "recommendations": [
+          "Consider booking accommodations and transportation well in advance",
+          "Expect higher prices and limited availability across all services",
+          "Immediate booking recommended for: hotel, flight, train, cab rental, car rental, attraction, restaurant",
+          "Consider visiting on weekdays for better availability",
+          "Check alternative dates within ±3 days for better options"
+        ],
+        "data_freshness": "2025-10-31T09:31:27.035742"
+      }
+    }
+  },
+  {
+    "description": "Error case: Invalid endpoint (should return 404)",
+    "request": {
+      "method": "GET",
+      "endpoint": "/v1/invalid/endpoint",
+      "payload": null
+    },
+    "response": {
+      "status_code": 404,
+      "headers": {
+        "content-length": "22",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "detail": "Not Found"
+      }
+    }
+  },
+  {
+    "description": "Error case: Malformed JSON payload (should return 422)",
+    "request": {
+      "method": "POST",
+      "endpoint": "/v1/indicators/predict/paris",
+      "payload": "invalid json (malformed)",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "response": {
+      "status_code": 422,
+      "headers": {
+        "content-length": "146",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              0
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting value"
+            }
+          }
+        ],
+        "body": "invalid json"
+      }
+    }
+  },
+  {
+    "description": "Error case: Missing required fields in payload (should return 422)",
+    "request": {
+      "method": "POST",
+      "endpoint": "/v1/indicators/predict/paris",
+      "payload": null
+    },
+    "response": {
+      "status_code": 422,
+      "headers": {
+        "content-length": "108",
+        "content-type": "application/json",
+        "access-control-allow-origin": "*",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "*",
+        "access-control-allow-headers": "*"
+      },
+      "body": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "prediction_date"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ],
+        "body": {}
+      }
+    }
+  }
+]

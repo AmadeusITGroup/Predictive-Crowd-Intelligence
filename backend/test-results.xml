@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="0" tests="65" time="153.790" timestamp="2025-10-23T13:39:30.248149+05:30" hostname="BLRL207421"><testcase classname="tests.test_api_endpoints.TestHealthEndpoints" name="test_root_endpoint" time="0.038" /><testcase classname="tests.test_api_endpoints.TestHealthEndpoints" name="test_health_check" time="0.006" /><testcase classname="tests.test_api_endpoints.TestIndicatorEndpoints" name="test_get_indicator_valid_location" time="1.639" /><testcase classname="tests.test_api_endpoints.TestIndicatorEndpoints" name="test_get_indicator_with_satellite_cv" time="2.033" /><testcase classname="tests.test_api_endpoints.TestIndicatorEndpoints" name="test_get_indicator_invalid_location" time="0.925" /><testcase classname="tests.test_api_endpoints.TestIndicatorEndpoints" name="test_get_indicator_empty_location" time="0.006" /><testcase classname="tests.test_api_endpoints.TestPredictionEndpoints" name="test_predict_future_valid" time="2.253" /><testcase classname="tests.test_api_endpoints.TestPredictionEndpoints" name="test_predict_past_date" time="0.006" /><testcase classname="tests.test_api_endpoints.TestPredictionEndpoints" name="test_predict_invalid_travel_stage" time="0.010" /><testcase classname="tests.test_api_endpoints.TestPredictionEndpoints" name="test_get_future_prediction" time="1.727" /><testcase classname="tests.test_api_endpoints.TestMobileCongestionEndpoints" name="test_get_mobile_congestion_basic" time="2.075" /><testcase classname="tests.test_api_endpoints.TestMobileCongestionEndpoints" name="test_get_mobile_congestion_with_params" time="2.155" /><testcase classname="tests.test_api_endpoints.TestMobileCongestionEndpoints" name="test_get_crowd_estimate_mobile" time="0.946" /><testcase classname="tests.test_api_endpoints.TestMobileCongestionEndpoints" name="test_get_mobile_historical" time="0.009" /><testcase classname="tests.test_api_endpoints.TestMobileCongestionEndpoints" name="test_get_coverage_towers" time="0.028" /><testcase classname="tests.test_api_endpoints.TestDestinationEndpoints" name="test_get_popular_cities" time="0.008" /><testcase classname="tests.test_api_endpoints.TestTravelBookingEndpoints" name="test_get_travel_booking_data" time="0.008" /><testcase classname="tests.test_api_endpoints.TestTravelBookingEndpoints" name="test_get_booking_data_with_date" time="0.009" /><testcase classname="tests.test_api_endpoints.TestErrorHandling" name="test_invalid_endpoint" time="0.006" /><testcase classname="tests.test_api_endpoints.TestErrorHandling" name="test_malformed_json" time="0.008" /><testcase classname="tests.test_api_endpoints.TestErrorHandling" name="test_missing_required_fields" time="0.006" /><testcase classname="tests.test_api_endpoints.TestErrorHandling" name="test_cors_headers" time="0.008" /><testcase classname="tests.test_integration.TestCompleteWorkflows" name="test_complete_travel_planning_workflow" time="0.984"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestCompleteWorkflows object at 0x000001CE9BCC8CD0&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9BE5AF90&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986890961248'&gt;, &lt;MagicMock name='post' id='1986890961584'&gt;)
+
+    def test_complete_travel_planning_workflow(self, client, mock_external_apis):
+        """Test complete travel planning workflow"""
+        # Step 1: Get current overcrowding indicator
+        response = client.get("/v1/indicators/paris")
+        assert response.status_code == 200
+        current_data = response.json()
+        assert "crowd_level" in current_data
+    
+        # Step 2: Get future prediction
+        future_date = (date.today() + timedelta(days=14)).strftime("%Y-%m-%d")
+        response = client.get(f"/v1/predictions/paris/{future_date}")
+&gt;       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:35: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestCompleteWorkflows" name="test_multi_location_comparison_workflow" time="2.647"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestCompleteWorkflows object at 0x000001CE9BCC8E10&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9BE5BAF0&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986889422496'&gt;, &lt;MagicMock name='post' id='1986889421824'&gt;)
+
+    def test_multi_location_comparison_workflow(self, client, mock_external_apis):
+        """Test comparing multiple locations"""
+        locations = ["paris", "london", "tokyo"]
+        results = {}
+    
+        # Get indicators for multiple locations
+        for location in locations:
+            response = client.get(f"/v1/indicators/{location}")
+            assert response.status_code == 200
+            results[location] = response.json()
+    
+        # Verify all locations returned data
+        assert len(results) == 3
+        assert all("crowd_level" in data for data in results.values())
+    
+        # Get mobile congestion for comparison
+        mobile_results = {}
+        for location in locations:
+            response = client.get(f"/v1/mobile-congestion/{location}")
+&gt;           assert response.status_code == 200
+E           assert 404 == 200
+E            +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:70: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestCompleteWorkflows" name="test_destination_discovery_workflow" time="0.011"><failure message="AssertionError: assert 'destinations' in ['Tokyo', 'Hong Kong', 'Singapore', 'Mumbai', 'Delhi', 'Bangkok', 'Seoul', 'Shanghai', 'Macau', 'Venice', 'Mecca', 'Times Square New York', 'Shibuya Tokyo', 'Central Hong Kong', 'Las Vegas Strip', 'Disney World Orlando', 'Piccadilly Circus London', 'Champs-\xc9lys\xe9es Paris', 'Paris', 'London', 'New York City', 'Barcelona', 'Rome', 'Amsterdam', 'Berlin', 'Madrid', 'Milan', 'Prague', 'Vienna', 'Dublin', 'Istanbul', 'Moscow', 'Los Angeles', 'San Francisco', 'Sydney', 'Toronto', 'Vancouver', 'Dubai', 'Florence', 'Athens', 'Lisbon', 'Budapest', 'Warsaw', 'Copenhagen', 'Stockholm', 'Brussels', 'Munich', 'Kyoto', 'Osaka', 'Taipei', 'Kuala Lumpur', 'Miami', 'Cairo', 'Marrakech', 'Rio de Janeiro', 'Buenos Aires', 'Mexico City', 'Lima', 'Hanoi', 'Ho Chi Minh City', 'Jaipur', 'Agra', 'St Petersburg', 'Reykjavik', 'Bergen', 'Troms\xf8', 'Faroe Islands', 'Tallinn', 'Riga', 'Vilnius', 'Ljubljana', 'Bratislava', 'Salzburg', 'Innsbruck', 'Zurich', 'Geneva', 'Bern', 'Lucerne', 'Nice', 'Cannes', 'Bordeaux', 'Strasbourg', 'Bruges', 'Ghent', 'Porto', 'Coimbra', 'Aveiro', 'Santorini', 'Mykonos', 'Crete', 'Rhodes', 'Malta', 'Valletta', 'Gozo', 'Edinburgh', 'Stirling', 'Inverness', 'Bath', 'York', 'Canterbury', 'Galway', 'Cork', 'Killarney', 'Bergen Norway', 'Stavanger', '\xc5lesund', 'Lofoten Islands', 'Queenstown', 'Rotorua', 'Christchurch', 'Hobart', 'Adelaide', 'Perth']">self = &lt;test_integration.TestCompleteWorkflows object at 0x000001CE9BC3FBB0&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9BD8DA90&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986888851744'&gt;, &lt;MagicMock name='post' id='1986888852752'&gt;)
+
+    def test_destination_discovery_workflow(self, client, mock_external_apis):
+        """Test destination discovery workflow"""
+        # Step 1: Get popular destinations
+        response = client.get("/v1/destinations/popular?limit=5")
+        assert response.status_code == 200
+        destinations = response.json()
+&gt;       assert "destinations" in destinations
+E       AssertionError: assert 'destinations' in ['Tokyo', 'Hong Kong', 'Singapore', 'Mumbai', 'Delhi', 'Bangkok', 'Seoul', 'Shanghai', 'Macau', 'Venice', 'Mecca', 'Times Square New York', 'Shibuya Tokyo', 'Central Hong Kong', 'Las Vegas Strip', 'Disney World Orlando', 'Piccadilly Circus London', 'Champs-\xc9lys\xe9es Paris', 'Paris', 'London', 'New York City', 'Barcelona', 'Rome', 'Amsterdam', 'Berlin', 'Madrid', 'Milan', 'Prague', 'Vienna', 'Dublin', 'Istanbul', 'Moscow', 'Los Angeles', 'San Francisco', 'Sydney', 'Toronto', 'Vancouver', 'Dubai', 'Florence', 'Athens', 'Lisbon', 'Budapest', 'Warsaw', 'Copenhagen', 'Stockholm', 'Brussels', 'Munich', 'Kyoto', 'Osaka', 'Taipei', 'Kuala Lumpur', 'Miami', 'Cairo', 'Marrakech', 'Rio de Janeiro', 'Buenos Aires', 'Mexico City', 'Lima', 'Hanoi', 'Ho Chi Minh City', 'Jaipur', 'Agra', 'St Petersburg', 'Reykjavik', 'Bergen', 'Troms\xf8', 'Faroe Islands', 'Tallinn', 'Riga', 'Vilnius', 'Ljubljana', 'Bratislava', 'Salzburg', 'Innsbruck', 'Zurich', 'Geneva', 'Bern', 'Lucerne', 'Nice', 'Cannes', 'Bordeaux', 'Strasbourg', 'Bruges', 'Ghent', 'Porto', 'Coimbra', 'Aveiro', 'Santorini', 'Mykonos', 'Crete', 'Rhodes', 'Malta', 'Valletta', 'Gozo', 'Edinburgh', 'Stirling', 'Inverness', 'Bath', 'York', 'Canterbury', 'Galway', 'Cork', 'Killarney', 'Bergen Norway', 'Stavanger', '\xc5lesund', 'Lofoten Islands', 'Queenstown', 'Rotorua', 'Christchurch', 'Hobart', 'Adelaide', 'Perth']
+
+tests\test_integration.py:81: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestCompleteWorkflows" name="test_booking_analysis_workflow" time="0.011"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestCompleteWorkflows object at 0x000001CE9BC3FCE0&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9BD8E190&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986889999296'&gt;, &lt;MagicMock name='post' id='1986889999968'&gt;)
+
+    def test_booking_analysis_workflow(self, client, mock_external_apis):
+        """Test travel booking analysis workflow"""
+        # Analyze booking patterns
+        response = client.get("/v1/travel-booking/analysis/paris")
+&gt;       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:95: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestAPIPerformance" name="test_response_time_indicators" time="2.260"><failure message="assert (1761206990.3808599 - 1761206988.1229298) &lt; 2.0">self = &lt;test_integration.TestAPIPerformance object at 0x000001CE9BCC8F50&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9BEF83D0&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986890002992'&gt;, &lt;MagicMock name='post' id='1986890001312'&gt;)
+
+    def test_response_time_indicators(self, client, mock_external_apis):
+        """Test indicator endpoint response time"""
+        import time
+    
+        start_time = time.time()
+        response = client.get("/v1/indicators/paris")
+        end_time = time.time()
+    
+        assert response.status_code == 200
+&gt;       assert (end_time - start_time) &lt; 2.0  # Should respond within 2 seconds
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (1761206990.3808599 - 1761206988.1229298) &lt; 2.0
+
+tests\test_integration.py:124: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestAPIPerformance" name="test_concurrent_requests" time="4.360"><failure message="assert False&#10; +  where False = all(&lt;generator object TestAPIPerformance.test_concurrent_requests.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001CE9BFAFE00&gt;)">self = &lt;test_integration.TestAPIPerformance object at 0x000001CE9BCC9090&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9BEFB930&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986890006016'&gt;, &lt;MagicMock name='post' id='1986889998960'&gt;)
+
+    def test_concurrent_requests(self, client, mock_external_apis):
+        """Test handling concurrent requests"""
+        import threading
+    
+        results = []
+    
+        def make_request():
+            response = client.get("/v1/indicators/tokyo")
+            results.append(response.status_code)
+    
+        # Create 5 concurrent requests
+        threads = [threading.Thread(target=make_request) for _ in range(5)]
+    
+        for thread in threads:
+            thread.start()
+    
+        for thread in threads:
+            thread.join()
+    
+        # All requests should succeed
+        assert len(results) == 5
+&gt;       assert all(status == 200 for status in results)
+E       assert False
+E        +  where False = all(&lt;generator object TestAPIPerformance.test_concurrent_requests.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001CE9BFAFE00&gt;)
+
+tests\test_integration.py:147: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestAPIPerformance" name="test_large_location_list" time="47.593" /><testcase classname="tests.test_integration.TestDataConsistency" name="test_location_data_consistency" time="2.249"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestDataConsistency object at 0x000001CE9BC53B10&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C238F30&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986890001312'&gt;, &lt;MagicMock name='post' id='1986889997616'&gt;)
+
+    def test_location_data_consistency(self, client, mock_external_apis):
+        """Test that location data is consistent across endpoints"""
+        location = "paris"
+    
+        # Get data from different endpoints
+        indicator_response = client.get(f"/v1/indicators/{location}")
+        mobile_response = client.get(f"/v1/mobile-congestion/{location}")
+    
+        assert indicator_response.status_code == 200
+&gt;       assert mobile_response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:176: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestDataConsistency" name="test_prediction_consistency" time="0.011"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestDataConsistency object at 0x000001CE9BCC91D0&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C238590&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986890002992'&gt;, &lt;MagicMock name='post' id='1986890003664'&gt;)
+
+    def test_prediction_consistency(self, client, mock_external_apis):
+        """Test prediction data consistency"""
+        location = "london"
+        future_date = (date.today() + timedelta(days=7)).strftime("%Y-%m-%d")
+    
+        # Make same prediction request multiple times
+        responses = []
+        for _ in range(3):
+            response = client.get(f"/v1/predictions/{location}/{future_date}")
+&gt;           assert response.status_code == 200
+E           assert 404 == 200
+E            +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:193: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestErrorRecovery" name="test_external_api_failure_recovery" time="0.001"><failure message="AttributeError: module 'app.services.indicator_service' has no attribute 'requests'">self = &lt;test_integration.TestErrorRecovery object at 0x000001CE9BCC9310&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C23AB30&gt;
+
+    def test_external_api_failure_recovery(self, client):
+        """Test recovery from external API failures"""
+&gt;       with patch('app.services.indicator_service.requests.get') as mock_get:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_integration.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\unittest\mock.py:1481: in __enter__
+    self.target = self.getter()
+                  ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'app.services.indicator_service.requests'
+
+    def resolve_name(name):
+        """
+        Resolve a name to an object.
+    
+        It is expected that `name` will be a string in one of the following
+        formats, where W is shorthand for a valid Python identifier and dot stands
+        for a literal period in these pseudo-regexes:
+    
+        W(.W)*
+        W(.W)*:(W(.W)*)?
+    
+        The first form is intended for backward compatibility only. It assumes that
+        some part of the dotted name is a package, and the rest is an object
+        somewhere within that package, possibly nested inside other objects.
+        Because the place where the package stops and the object hierarchy starts
+        can't be inferred by inspection, repeated attempts to import must be done
+        with this form.
+    
+        In the second form, the caller makes the division point clear through the
+        provision of a single colon: the dotted name to the left of the colon is a
+        package to be imported, and the dotted name to the right is the object
+        hierarchy within that package. Only one import is needed in this form. If
+        it ends with the colon, then a module object is returned.
+    
+        The function will return an object (which might be a module), or raise one
+        of the following exceptions:
+    
+        ValueError - if `name` isn't in a recognised format
+        ImportError - if an import failed when it shouldn't have
+        AttributeError - if a failure occurred when traversing the object hierarchy
+                         within the imported package to get to the desired object.
+        """
+        global _NAME_PATTERN
+        if _NAME_PATTERN is None:
+            # Lazy import to speedup Python startup time
+            import re
+            dotted_words = r'(?!\d)(\w+)(\.(?!\d)(\w+))*'
+            _NAME_PATTERN = re.compile(f'^(?P&lt;pkg&gt;{dotted_words})'
+                                       f'(?P&lt;cln&gt;:(?P&lt;obj&gt;{dotted_words})?)?$',
+                                       re.UNICODE)
+    
+        m = _NAME_PATTERN.match(name)
+        if not m:
+            raise ValueError(f'invalid format: {name!r}')
+        gd = m.groupdict()
+        if gd.get('cln'):
+            # there is a colon - a one-step import is all that's needed
+            mod = importlib.import_module(gd['pkg'])
+            parts = gd.get('obj')
+            parts = parts.split('.') if parts else []
+        else:
+            # no colon - have to iterate to find the package boundary
+            parts = name.split('.')
+            modname = parts.pop(0)
+            # first part *must* be a module/package.
+            mod = importlib.import_module(modname)
+            while parts:
+                p = parts[0]
+                s = f'{modname}.{p}'
+                try:
+                    mod = importlib.import_module(s)
+                    parts.pop(0)
+                    modname = s
+                except ImportError:
+                    break
+        # if we reach this point, mod is the module, already imported, and
+        # parts is the list of parts in the object hierarchy to be traversed, or
+        # an empty list if just the module is wanted.
+        result = mod
+        for p in parts:
+&gt;           result = getattr(result, p)
+                     ^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'app.services.indicator_service' has no attribute 'requests'
+
+..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\pkgutil.py:528: AttributeError</failure></testcase><testcase classname="tests.test_integration.TestErrorRecovery" name="test_database_unavailable_simulation" time="0.749" /><testcase classname="tests.test_integration.TestErrorRecovery" name="test_partial_data_scenarios" time="0.007"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestErrorRecovery object at 0x000001CE9BC3FE10&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C2398D0&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986888853424'&gt;, &lt;MagicMock name='post' id='1986888851072'&gt;)
+
+    def test_partial_data_scenarios(self, client, mock_external_apis):
+        """Test handling of partial data availability"""
+        # Test with mobile data only
+        response = client.get("/v1/mobile-congestion/berlin")
+&gt;       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:233: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestSecurityIntegration" name="test_input_sanitization_integration" time="2.971"><failure message="assert '&lt;script&gt;' not in '{&quot;location_id&quot;:&quot;&lt;script&gt;&quot;,&quot;location_name&quot;:&quot;&lt;script&gt;&quot;,&quot;latitude&quot;:52.3918547,&quot;longitude&quot;:13.0954848,&quot;crowd_level&quot;:&quot;moderate&quot;,&quot;last_updated&quot;:&quot;2025-10-23t08:10:48.493912&quot;,&quot;confidence&quot;:0.85,&quot;data_sources&quot;:[&quot;population_data&quot;,&quot;openstreetmap&quot;,&quot;weather&quot;,&quot;events&quot;,&quot;transit&quot;,&quot;mobile_congestion&quot;],&quot;details&quot;:{&quot;population_density&quot;:&quot;low&quot;,&quot;weather_condition&quot;:&quot;clear&quot;,&quot;upcoming_events&quot;:20,&quot;transit_alerts&quot;:0,&quot;calculation_time_ms&quot;:2164.489},&quot;factors&quot;:null,&quot;recommendations&quot;:[&quot;consider booking accommodations and attractions in advance.&quot;,&quot;multiple events happening in the area; plan for larger crowds.&quot;],&quot;alternative_dates&quot;:[{&quot;date&quot;:&quot;2025-11-03&quot;,&quot;day_name&quot;:&quot;monday&quot;,&quot;crowd_score&quot;:0.81,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-11-04&quot;,&quot;day_name&quot;:&quot;tuesday&quot;,&quot;crowd_score&quot;:0.81,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-11-05&quot;,&quot;day_name&quot;:&quot;wednesday&quot;,&quot;crowd_score&quot;:0.81,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-11-06&quot;,&quot;day_name&quot;:&quot;thursday&quot;,&quot;crowd_score&quot;:0.9,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-10-27&quot;,&quot;day_name&quot;:&quot;monday&quot;,&quot;crowd_score&quot;:0.99,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;}],&quot;travel_stage&quot;:&quot;pre_travel&quot;,&quot;prediction_date&quot;:null,&quot;is_prediction&quot;:false}'&#10;  &#10;  '&lt;script&gt;' is contained here:&#10;    {&quot;location_id&quot;:&quot;&lt;script&gt;&quot;,&quot;location_name&quot;:&quot;&lt;script&gt;&quot;,&quot;latitude&quot;:52.3918547,&quot;longitude&quot;:13.0954848,&quot;crowd_level&quot;:&quot;moderate&quot;,&quot;last_updated&quot;:&quot;2025-10-23t08:10:48.493912&quot;,&quot;confidence&quot;:0.85,&quot;data_sources&quot;:[&quot;population_data&quot;,&quot;openstreetmap&quot;,&quot;weather&quot;,&quot;events&quot;,&quot;transit&quot;,&quot;mobile_congestion&quot;],&quot;details&quot;:{&quot;population_density&quot;:&quot;low&quot;,&quot;weather_condition&quot;:&quot;clear&quot;,&quot;upcoming_events&quot;:20,&quot;transit_alerts&quot;:0,&quot;calculation_time_ms&quot;:2164.489},&quot;factors&quot;:null,&quot;recommendations&quot;:[&quot;consider booking accommodations and attractions in advance.&quot;,&quot;multiple events happening in the area; plan for larger crowds.&quot;],&quot;alternative_dates&quot;:[{&quot;date&quot;:&quot;2025-11-03&quot;,&quot;day_name&quot;:&quot;monday&quot;,&quot;crowd_score&quot;:0.81,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-11-04&quot;,&quot;day_name&quot;:&quot;tuesday&quot;,&quot;crowd_score&quot;:0.81,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-11-05&quot;,&quot;day_name&quot;:&quot;wednesday&quot;,&quot;crowd_score&quot;:0.81,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-11-06&quot;,&quot;day_name&quot;:&quot;thursday&quot;,&quot;crowd_score&quot;:0.9,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;},{&quot;date&quot;:&quot;2025-10-27&quot;,&quot;day_name&quot;:&quot;monday&quot;,&quot;crowd_score&quot;:0.99,&quot;crowd_level&quot;:&quot;low&quot;,&quot;recommendation&quot;:&quot;better&quot;}],&quot;travel_stage&quot;:&quot;pre_travel&quot;,&quot;prediction_date&quot;:null,&quot;is_prediction&quot;:false}&#10;  ?                 ++++++++">self = &lt;test_integration.TestSecurityIntegration object at 0x000001CE9BCC96D0&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C0384B0&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986888852752'&gt;, &lt;MagicMock name='post' id='1986888851744'&gt;)
+
+    def test_input_sanitization_integration(self, client, mock_external_apis):
+        """Test input sanitization across endpoints"""
+        # Test with potentially malicious input
+        malicious_inputs = [
+            "&lt;script&gt;alert('xss')&lt;/script&gt;",
+            "'; DROP TABLE locations; --",
+            "../../etc/passwd",
+            "%3Cscript%3E"
+        ]
+    
+        for malicious_input in malicious_inputs:
+            response = client.get(f"/v1/indicators/{malicious_input}")
+            # Should handle safely - either 404 or sanitized response
+            assert response.status_code in [200, 404, 422]
+    
+            if response.status_code == 200:
+                # Response should not contain the malicious input
+                response_text = response.text.lower()
+&gt;               assert "&lt;script&gt;" not in response_text
+E               assert '&lt;script&gt;' not in '{"location_id":"&lt;script&gt;","location_name":"&lt;script&gt;","latitude":52.3918547,"longitude":13.0954848,"crowd_level":"moderate","last_updated":"2025-10-23t08:10:48.493912","confidence":0.85,"data_sources":["population_data","openstreetmap","weather","events","transit","mobile_congestion"],"details":{"population_density":"low","weather_condition":"clear","upcoming_events":20,"transit_alerts":0,"calculation_time_ms":2164.489},"factors":null,"recommendations":["consider booking accommodations and attractions in advance.","multiple events happening in the area; plan for larger crowds."],"alternative_dates":[{"date":"2025-11-03","day_name":"monday","crowd_score":0.81,"crowd_level":"low","recommendation":"better"},{"date":"2025-11-04","day_name":"tuesday","crowd_score":0.81,"crowd_level":"low","recommendation":"better"},{"date":"2025-11-05","day_name":"wednesday","crowd_score":0.81,"crowd_level":"low","recommendation":"better"},{"date":"2025-11-06","day_name":"thursday","crowd_score":0.9,"crowd_level":"low","recommendation":"better"},{"date":"2025-10-27","day_name":"monday","crowd_score":0.99,"crowd_level":"low","recommendation":"better"}],"travel_stage":"pre_travel","prediction_date":null,"is_prediction":false}'
+E                 
+E                 '&lt;script&gt;' is contained here:
+E                   {"location_id":"&lt;script&gt;","location_name":"&lt;script&gt;","latitude":52.3918547,"longitude":13.0954848,"crowd_level":"moderate","last_updated":"2025-10-23t08:10:48.493912","confidence":0.85,"data_sources":["population_data","openstreetmap","weather","events","transit","mobile_congestion"],"details":{"population_density":"low","weather_condition":"clear","upcoming_events":20,"transit_alerts":0,"calculation_time_ms":2164.489},"factors":null,"recommendations":["consider booking accommodations and attractions in advance.","multiple events happening in the area; plan for larger crowds."],"alternative_dates":[{"date":"2025-11-03","day_name":"monday","crowd_score":0.81,"crowd_level":"low","recommendation":"better"},{"date":"2025-11-04","day_name":"tuesday","crowd_score":0.81,"crowd_level":"low","recommendation":"better"},{"date":"2025-11-05","day_name":"wednesday","crowd_score":0.81,"crowd_level":"low","recommendation":"better"},{"date":"2025-11-06","day_name":"thursday","crowd_score":0.9,"crowd_level":"low","recommendation":"better"},{"date":"2025-10-27","day_name":"monday","crowd_score":0.99,"crowd_level":"low","recommendation":"better"}],"travel_stage":"pre_travel","prediction_date":null,"is_prediction":false}
+E                 ?                 ++++++++
+
+tests\test_integration.py:265: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestSecurityIntegration" name="test_rate_limiting_simulation" time="63.068" /><testcase classname="tests.test_integration.TestSecurityIntegration" name="test_cors_integration" time="1.016" /><testcase classname="tests.test_integration.TestSecurityIntegration" name="test_api_documentation_security" time="0.051" /><testcase classname="tests.test_integration.TestDataFlow" name="test_end_to_end_data_flow" time="1.048"><failure message="AssertionError: assert 'timestamp' in {'location_id': 'paris', 'location_name': 'paris', 'latitude': 48.8534951, 'longitude': 2.3483915, 'crowd_level': 'high', 'last_updated': '2025-10-23T08:11:53.701361', 'confidence': 0.85, 'data_sources': ['population_data', 'openstreetmap', 'weather', 'events', 'transit', 'mobile_congestion'], 'details': {'population_density': 'low', 'weather_condition': 'clear', 'upcoming_events': 20, 'transit_alerts': 0, 'calculation_time_ms': 1038.358}, 'factors': None, 'recommendations': ['Consider booking accommodations and attractions in advance.', 'Multiple events happening in the area; plan for larger crowds.'], 'alternative_dates': [{'date': '2025-11-03', 'day_name': 'Monday', 'crowd_score': 0.81, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-11-04', 'day_name': 'Tuesday', 'crowd_score': 0.81, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-11-05', 'day_name': 'Wednesday', 'crowd_score': 0.81, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-11-06', 'day_name': 'Thursday', 'crowd_score': 0.9, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-10-27', 'day_name': 'Monday', 'crowd_score': 0.99, 'crowd_level': 'low', 'recommendation': 'Better'}], 'travel_stage': 'pre_travel', 'prediction_date': None, 'is_prediction': False}">self = &lt;test_integration.TestDataFlow object at 0x000001CE9BCC9950&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C038910&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986888854768'&gt;, &lt;MagicMock name='post' id='1986888852416'&gt;)
+
+    def test_end_to_end_data_flow(self, client, mock_external_apis):
+        """Test complete data flow from request to response"""
+        # Trace a request through the entire system
+        location = "paris"
+    
+        # 1. Request comes in
+        response = client.get(f"/v1/indicators/{location}")
+        assert response.status_code == 200        # 2. Data is processed and formatted
+        data = response.json()
+        required_fields = ["location_id", "crowd_level", "confidence", "factors", "recommendations"]
+    
+        for field in required_fields:
+            assert field in data
+    
+        # 3. Response includes metadata
+&gt;       assert "timestamp" in data
+E       AssertionError: assert 'timestamp' in {'location_id': 'paris', 'location_name': 'paris', 'latitude': 48.8534951, 'longitude': 2.3483915, 'crowd_level': 'high', 'last_updated': '2025-10-23T08:11:53.701361', 'confidence': 0.85, 'data_sources': ['population_data', 'openstreetmap', 'weather', 'events', 'transit', 'mobile_congestion'], 'details': {'population_density': 'low', 'weather_condition': 'clear', 'upcoming_events': 20, 'transit_alerts': 0, 'calculation_time_ms': 1038.358}, 'factors': None, 'recommendations': ['Consider booking accommodations and attractions in advance.', 'Multiple events happening in the area; plan for larger crowds.'], 'alternative_dates': [{'date': '2025-11-03', 'day_name': 'Monday', 'crowd_score': 0.81, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-11-04', 'day_name': 'Tuesday', 'crowd_score': 0.81, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-11-05', 'day_name': 'Wednesday', 'crowd_score': 0.81, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-11-06', 'day_name': 'Thursday', 'crowd_score': 0.9, 'crowd_level': 'low', 'recommendation': 'Better'}, {'date': '2025-10-27', 'day_name': 'Monday', 'crowd_score': 0.99, 'crowd_level': 'low', 'recommendation': 'Better'}], 'travel_stage': 'pre_travel', 'prediction_date': None, 'is_prediction': False}
+
+tests\test_integration.py:324: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestDataFlow" name="test_mobile_data_integration_flow" time="1.737"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestDataFlow object at 0x000001CE9BCC9A90&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C0391D0&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986889999968'&gt;, &lt;MagicMock name='post' id='1986889995936'&gt;)
+
+    def test_mobile_data_integration_flow(self, client, mock_external_apis):
+        """Test mobile data integration flow"""
+        location = "tokyo"
+    
+        # Get base indicator
+        base_response = client.get(f"/v1/indicators/{location}")
+        assert base_response.status_code == 200
+        base_data = base_response.json()
+    
+        # Get mobile-enhanced data
+        mobile_response = client.get(f"/v1/mobile-congestion/{location}")
+&gt;       assert mobile_response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:338: AssertionError</failure></testcase><testcase classname="tests.test_integration.TestDataFlow" name="test_prediction_data_flow" time="0.018"><failure message="assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">self = &lt;test_integration.TestDataFlow object at 0x000001CE9BCF42B0&gt;
+client = &lt;starlette.testclient.TestClient object at 0x000001CE9C23B4D0&gt;
+mock_external_apis = (&lt;MagicMock name='get' id='1986889997952'&gt;, &lt;MagicMock name='post' id='1986889999296'&gt;)
+
+    def test_prediction_data_flow(self, client, mock_external_apis):
+        """Test prediction data flow"""
+        location = "london"
+        future_date = (date.today() + timedelta(days=21)).strftime("%Y-%m-%d")
+    
+        response = client.get(f"/v1/predictions/{location}/{future_date}")
+&gt;       assert response.status_code == 200
+E       assert 404 == 200
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_integration.py:351: AssertionError</failure></testcase><testcase classname="tests.test_models.TestOvercrowdingIndicatorModel" name="test_indicator_creation" time="0.001" /><testcase classname="tests.test_models.TestOvercrowdingIndicatorModel" name="test_indicator_validation" time="0.001" /><testcase classname="tests.test_models.TestOvercrowdingIndicatorModel" name="test_crowd_level_enum" time="0.001" /><testcase classname="tests.test_models.TestIndicatorRequestModel" name="test_request_creation" time="0.001" /><testcase classname="tests.test_models.TestIndicatorRequestModel" name="test_default_travel_stage" time="0.001" /><testcase classname="tests.test_models.TestFuturePredictionRequestModel" name="test_prediction_request_creation" time="0.001" /><testcase classname="tests.test_models.TestFuturePredictionRequestModel" name="test_prediction_defaults" time="0.001" /><testcase classname="tests.test_models.TestDestinationModel" name="test_destination_creation" time="0.001" /><testcase classname="tests.test_models.TestDestinationModel" name="test_destination_type_enum" time="0.001" /><testcase classname="tests.test_models.TestBookingModels" name="test_booking_type_enum" time="0.001" /><testcase classname="tests.test_models.TestBookingModels" name="test_booking_metric_creation" time="0.001" /><testcase classname="tests.test_models.TestBookingModels" name="test_travel_booking_data_creation" time="0.001" /><testcase classname="tests.test_models.TestTravelStageEnum" name="test_travel_stage_values" time="0.001" /><testcase classname="tests.test_models.TestModelSerialization" name="test_indicator_json_serialization" time="0.001" /><testcase classname="tests.test_models.TestModelSerialization" name="test_prediction_request_serialization" time="0.001" /><testcase classname="tests.test_models.TestValidationEdgeCases" name="test_future_date_validation" time="0.001" /><testcase classname="tests.test_models.TestValidationEdgeCases" name="test_empty_lists_handling" time="0.001" /><testcase classname="tests.test_services.TestBasicServiceFunctionality" name="test_indicator_service_instantiation" time="0.023" /><testcase classname="tests.test_services.TestBasicServiceFunctionality" name="test_mobile_service_instantiation" time="0.001" /><testcase classname="tests.test_services.TestIndicatorServiceAsync" name="test_get_indicator_basic" time="3.149" /><testcase classname="tests.test_services.TestIndicatorServiceAsync" name="test_get_indicator_with_coords" time="1.204" /><testcase classname="tests.test_services.TestMobileCongestionServiceAsync" name="test_get_mobile_congestion_data" time="0.003" /><testcase classname="tests.test_services.TestMobileCongestionServiceAsync" name="test_mobile_data_structure" time="0.003" /><testcase classname="tests.test_services.TestServiceIntegration" name="test_indicator_with_mobile_data" time="2.851" /></testsuite></testsuites>
