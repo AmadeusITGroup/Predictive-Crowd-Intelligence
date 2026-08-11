@@ -3,11 +3,12 @@ Event service for fetching and processing event data from various APIs.
 """
 
 import logging
-import os
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import httpx
+
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -17,8 +18,8 @@ class EventService:
 
     def __init__(self):
         """Initialize the event service with API keys from environment variables."""
-        self.eventbrite_token = os.getenv("EVENTBRITE_API_KEY")
-        self.ticketmaster_key = os.getenv("TICKETMASTER_API_KEY")
+        self.eventbrite_token = settings.EVENTBRITE_API_KEY
+        self.ticketmaster_key = settings.TICKETMASTER_API_KEY
         self.use_mock = not (self.eventbrite_token or self.ticketmaster_key)
 
         if self.use_mock:

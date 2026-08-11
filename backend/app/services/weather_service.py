@@ -4,10 +4,11 @@ Weather service for fetching and processing weather data from OpenWeatherMap.
 
 import asyncio
 import logging
-import os
 from typing import Dict, Optional
 
 from pyowm.owm import OWM
+
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +18,7 @@ class WeatherService:
 
     def __init__(self, api_key: Optional[str] = None):
         """Initialize the weather service with an optional API key."""
-        self.api_key = api_key or os.getenv("OPENWEATHER_API_KEY")
+        self.api_key = api_key or settings.OPENWEATHER_API_KEY
         if not self.api_key:
             logger.warning("No OpenWeatherMap API key provided. Weather data will be mocked.")
             self.owm = None

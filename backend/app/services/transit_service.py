@@ -4,12 +4,13 @@ Uses OpenTripPlanner (OTP) as the primary data source.
 """
 
 import logging
-import os
 import random
 from datetime import datetime
 from typing import Any, Dict, List
 
 import httpx
+
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -19,13 +20,13 @@ class TransitService:
 
     def __init__(self):
         """Initialize the transit service with configuration."""
-        # Default OTP endpoint (can be overridden with environment variable)
-        self.otp_endpoint = os.getenv("OTP_ENDPOINT", "http://localhost:8080/otp/routers/default")
-        # Default to mock data if the default localhost OTP is used and no explicit setting is provided
-        default_mock_setting = (
-            "true" if self.otp_endpoint == "http://localhost:8080/otp/routers/default" else "false"
-        )
-        self.use_mock = os.getenv("USE_MOCK_TRANSIT", default_mock_setting).lower() == "true"
+        self.otp_endpoint = settings.OTP_ENDPOINT
+        # Auto-detect mock mode: use mock if endpoint is the default localhost value
+        # unless USE_MOCK_TRANSIT is explicitly set in config
+        if settings.USE_MOCK_TRANSIT is not None:
+            self.use_mock = settings.USE_MOCK_TRANSIT
+        else:
+            self.use_mock = self.otp_endpoint == "http://localhost:8080/otp/routers/default"
 
         if self.use_mock:
             logger.warning("Using mock transit data")
